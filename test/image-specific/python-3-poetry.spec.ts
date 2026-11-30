@@ -4,13 +4,16 @@ import { runContainer } from '../runContainer';
 
 jest.setTimeout(1000 * 90);
 
-afterEach(() => {
-  // The entrypoint runs `poetry install` in the bind-mounted fixture, which writes a lockfile that would make later runs skip it.
-  fs.rmSync(
-    path.resolve(__dirname, '../fixtures/python-3-pyproject-toml/poetry.lock'),
-    { force: true },
-  );
-});
+// The entrypoint runs `poetry install` in the bind-mounted fixture, which writes a lockfile that would make later runs skip it.
+const generatedLockfile = path.resolve(
+  __dirname,
+  '../fixtures/python-3-pyproject-toml/poetry.lock',
+);
+const removeGeneratedLockfile = () =>
+  fs.rmSync(generatedLockfile, { force: true });
+
+beforeAll(removeGeneratedLockfile);
+afterEach(removeGeneratedLockfile);
 
 it('can do `snyk test` on a poetry project', async () => {
   const imageName = 'python-3.8';
